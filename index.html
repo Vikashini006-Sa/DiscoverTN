@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StampQuest · Tamil Nadu</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F3EA;--ink:#1c1b18;--mute:#8a857a;--card:#fffdf8;--line:#e6dfcf;--accent:#E8884A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d1b17;--ink:#f3ede0;--mute:#a39d8f;--card:#27241f;--line:#3a362e}}
+:root[data-theme="dark"]{--bg:#1d1b17;--ink:#f3ede0;--mute:#a39d8f;--card:#27241f;--line:#3a362e}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+.fade{animation:f .25s ease both}@keyframes f{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.ring{position:absolute;border:3px solid var(--accent);border-radius:9999px;animation:ring 1.1s ease-out .45s both}
+@keyframes ring{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(2.4)}}
+.conf{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;animation:conf 1.2s ease-out .5s both}
+@keyframes conf{from{opacity:1;transform:translate(0,0) rotate(0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(360deg)}}
+.colorin{animation:slam .7s cubic-bezier(.2,.9,.3,1.2) both,colorin 1s ease .6s both}
+@keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-20deg)}55%{opacity:1;transform:scale(.9) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(-2deg)}}
+@keyframes colorin{from{filter:grayscale(1)}to{filter:grayscale(0)}}
+@media (prefers-reduced-motion:reduce){.colorin{animation:none}.ring,.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const {useState,useEffect,useRef}=React;
+const html=htm.bind(React.createElement);
+const SUPABASE_URL='https://wakyqiyzktikfgqjgmuq.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_VCLIO-jCkqYKeDeP74EYKw_M0gUAdyo';      
+// ========================================================
+const CONFIGURED=!SUPABASE_URL.includes('YOUR-PROJECT')&&!SUPABASE_ANON_KEY.includes('YOUR-ANON');
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+const G={
+ salem:'<path d="M0 152L58 102L94 140L132 94L200 152V176H0Z" fill="#2f5a45" opacity=".75"/><path d="M14 168Q60 150 100 164T186 156" stroke="#1f4a32" stroke-width="2" fill="none"/><g fill="#1f4a32"><circle cx="38" cy="172" r="9"/><circle cx="64" cy="176" r="9"/><circle cx="92" cy="173" r="9"/><circle cx="120" cy="177" r="9"/><circle cx="148" cy="173" r="9"/></g><g fill="#c8372d"><circle cx="35" cy="170" r="1.8"/><circle cx="41" cy="174" r="1.8"/><circle cx="62" cy="174" r="1.8"/><circle cx="90" cy="171" r="1.8"/><circle cx="118" cy="175" r="1.8"/><circle cx="150" cy="171" r="1.8"/></g>',
+ chennai:'<path d="M92 172L96 98H104L108 172Z" fill="#f4f0e6"/><path d="M94.5 140L95.4 118H104.6L105.5 140Z M93 168L93.6 152H106.4L107 168Z" fill="#c8372d"/><rect x="94" y="88" width="12" height="10" fill="#333"/><path d="M92 88L100 78L108 88Z" fill="#c8372d"/><path d="M100 78V72" stroke="#333" stroke-width="2"/><path d="M70 172H130V177H70Z" fill="#e8cf9a"/><g stroke="#fff" stroke-width="2" fill="none" opacity=".75"><path d="M18 184Q34 176 50 184T82 184T114 184T146 184T178 184"/><path d="M30 192Q46 186 62 192T94 192T126 192T158 192"/></g>',
+ madurai:'<path d="M60 172H140V158H60Z M66 158H134V146H66Z M72 146H128V135H72Z M78 135H122V125H78Z M84 125H116V116H84Z M90 116H110V108H90Z" fill="#4a2a22"/><path d="M88 108Q100 90 112 108Z" fill="#4a2a22"/><g fill="#4a2a22"><circle cx="94" cy="92" r="2.2"/><circle cx="100" cy="86" r="2.2"/><circle cx="106" cy="92" r="2.2"/></g><path d="M93 172V160a7 7 0 0 1 14 0V172Z" fill="#F4D9B0"/><g stroke="#F4D9B0" stroke-width="1.5" opacity=".7"><path d="M72 152H128M78 141H122M84 130H116"/></g>',
+ ooty:'<path d="M0 148Q50 108 92 138T200 118V176H0Z" fill="#3e7a3f" opacity=".85"/><path d="M20 160Q60 140 100 156T186 140M20 170Q60 152 100 166T186 152" stroke="#2b5a2e" stroke-width="1.5" fill="none"/><path d="M0 182Q100 160 200 182" stroke="#333" stroke-width="2" fill="none"/><rect x="58" y="158" width="8" height="12" fill="#333"/><rect x="66" y="162" width="18" height="10" rx="2" fill="#2d4f8a"/><rect x="86" y="162" width="20" height="10" rx="2" fill="#2d4f8a"/><rect x="108" y="162" width="20" height="10" rx="2" fill="#2d4f8a"/><g fill="#f5ecd0"><rect x="89" y="165" width="14" height="3"/><rect x="111" y="165" width="14" height="3"/></g><g fill="#fff" opacity=".8"><circle cx="58" cy="150" r="4"/><circle cx="50" cy="142" r="5"/></g>',
+ kanyakumari:'<circle cx="100" cy="118" r="30" fill="#FFE29A" opacity=".85"/><path d="M66 176L76 152H124L134 176Z" fill="#2a2a2a"/><rect x="86" y="134" width="28" height="18" fill="#333"/><path d="M94 134L96 98H104L106 134Z" fill="#333"/><circle cx="100" cy="91" r="6" fill="#333"/><path d="M104 104L113 94" stroke="#333" stroke-width="3" stroke-linecap="round"/><g stroke="#fff" stroke-width="2" fill="none" opacity=".6"><path d="M18 184Q34 177 50 184T82 184T114 184T146 184T178 184"/><path d="M30 193Q46 187 62 193T94 193T126 193T158 193"/></g>',
+ thanjavur:'<path d="M60 172H140V162H132V152H126V143H121V135H117V128H113V122H87V128H83V135H79V143H74V152H68V162H60Z" fill="#4a3320"/><path d="M88 122Q100 100 112 122Z" fill="#4a3320"/><rect x="99" y="90" width="2" height="12" fill="#4a3320"/><circle cx="100" cy="88" r="3.2" fill="#4a3320"/><path d="M94 172V160a6 6 0 0 1 12 0V172Z" fill="#F7D9A8"/><g stroke="#F7D9A8" stroke-width="1.5" opacity=".65"><path d="M70 157H130M76 147H124M82 138H118"/></g>'
+};
+const CITIES=[
+ {id:'salem',lat:11.6643,lon:78.1460,name:'Salem',country:'Tamil Nadu',tag:'Steel City & Hills',img:'https://i.postimg.cc/KzcNH4Vv/file-00000000b7b882089bf393cdd79c41fb.png',pal:['#8FC9B8','#F2E3A9','#3f6b4a'],gray:true,
+  text:'Where mango orchards give way to misty ridges. Climb the hairpin bends to Yercaud and let coffee blossoms, cool mornings and a steel city’s hum below teach you that a place can hold both fire and calm.'},
+ {id:'chennai',lat:13.0827,lon:80.2707,name:'Chennai',country:'Tamil Nadu',tag:'Marina & Lighthouse',img:'https://i.postimg.cc/CL2QnC2S/file-000000004e1c8208a5e265a232af68f3.png',pal:['#F6B48A','#FBE3B8','#2f7fa0'],gray:true,
+  text:'Dawn on the Marina: a lighthouse keeps watch while the Bay of Bengal folds itself onto the sand. Filter coffee, Carnatic evenings and old Madras stories drift in on the salt breeze.'},
+ {id:'madurai',lat:9.9252,lon:78.1198,name:'Madurai',country:'Tamil Nadu',tag:'Temple City',pal:['#E9A3B5','#FBD9A8','#7a3b2c'],gray:true,
+  text:'A city that never quite sleeps, woken by temple bells before the sun. Meenakshi’s gopurams rise in painted tiers, and the streets around them hum with jasmine, lamplight and centuries of devotion.'},
+ {id:'ooty',lat:11.4102,lon:76.6950,name:'Ooty',country:'Tamil Nadu',tag:'Queen of Hill Stations',img:'https://i.postimg.cc/Mpjr7MkN/file-00000000fd60820883de00cbcd53d1b3.png',pal:['#A9D7E8','#E6F0D2','#5b9a4f'],gray:true,
+  text:'A little blue train threads through eucalyptus mist, climbing slowly toward the Queen of Hills. Tea terraces roll out like green velvet, and every bend smells of rain and warm cups.'},
+ {id:'kanyakumari',lat:8.0883,lon:77.5385,name:'Kanyakumari',country:'Tamil Nadu',tag:'Land’s End Sunsets',pal:['#F0825A','#FBD27A','#1f5f8f'],gray:true,
+  text:'Land’s end, where three seas meet and the sun melts into all of them. Thiruvalluvar stands tall on his rock, a quiet verse carved against the horizon while the waves recite along.'},
+ {id:'thanjavur',lat:10.7870,lon:79.1378,name:'Thanjavur',country:'Tamil Nadu',tag:'Chola Temple Town',pal:['#F2B8A0','#FCE6B8','#6b4a2a'],gray:true,
+  text:'Granite dreamed into a sky-tall tower. Brihadeeswarar casts its Chola shadow across rice fields, where bronze, music and ancient paintings still carry a thousand years of devotion.'}
+];
+const RADIUS_KM=15;
+const fmtKm=d=>d<10?d.toFixed(1)+' km':Math.round(d).toLocaleString()+' km';
+function km(a,b){const r=x=>x*Math.PI/180,R=6371,dLa=r(b[0]-a[0]),dLo=r(b[1]-a[1]);const s=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
+function view(c,saved){const d=saved[c.id];return d?{...c,done:true,gray:false,gps:true,date:new Date(d).toLocaleDateString('en-GB')}:c}
+
+function artUri(c){
+ const [t,b,g]=c.pal;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="230" fill="url(#s)"/><circle cx="148" cy="52" r="18" fill="#fff" opacity=".55"/><path d="M0 172Q60 150 100 168T200 160V230H0Z" fill="${g}" opacity=".85"/>${G[c.id]}</svg>`;
+ return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+const MASK=(()=>{
+ let h='';
+ for(let x=8;x<=200;x+=16){h+=`<circle cx="${x}" cy="0" r="5"/><circle cx="${x}" cy="230" r="5"/>`}
+ for(let y=8;y<=230;y+=16){h+=`<circle cx="0" cy="${y}" r="5"/><circle cx="200" cy="${y}" r="5"/>`}
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230"><defs><mask id="m"><rect width="200" height="230" fill="#fff"/><g fill="#000">${h}</g></mask></defs><g mask="url(#m)"><rect width="200" height="230"/></g></svg>`;
+ return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
+const MASKSTYLE={WebkitMaskImage:MASK,maskImage:MASK,WebkitMaskSize:'100% 100%',maskSize:'100% 100%',WebkitMaskRepeat:'no-repeat',maskRepeat:'no-repeat'};
+
+function Stamp({c,cls,gray}){
+ const [bad,setBad]=useState(false);
+ return html`<div class=${cls} style=${{aspectRatio:'200/230'}} role="img" aria-label=${c.name+' stamp'}>
+  <div class=${'relative w-full h-full overflow-hidden '+(gray?'grayscale':'')} style=${MASKSTYLE}>
+   ${c.img&&!bad
+    ?html`<img src=${c.img} alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover block" onError=${()=>setBad(true)}/>`
+    :html`<img src=${artUri(c)} alt="" class="w-full h-full object-cover block"/>`}
+   <div class="absolute inset-x-0 bottom-0 h-[14%] bg-black/35 text-white text-[11px] font-bold tracking-[.1em] flex items-center pl-[11%]">${c.name.toUpperCase()}</div>
+  </div>
+ </div>`;
+}
+
+const Lock=()=>html`<svg class="inline-block ml-1 -mt-0.5" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>`;
+
+function Card({c,onOpen,dist}){
+ return html`<button onClick=${()=>onOpen(c)} class="text-left active:scale-[.97] transition-transform">
+  <${Stamp} c=${c} gray=${c.gray} cls="w-full drop-shadow-md"/>
+  <div class="mt-2 px-1">
+   <div class="text-[15px] font-semibold leading-tight">${c.name}${!c.done&&html`<${Lock}/>`}</div>
+   <div class="text-[11px] text-[var(--mute)] mt-0.5">${c.tag}</div>
+   ${dist!=null&&html`<div class="text-[11px] text-[var(--mute)]">${dist<=RADIUS_KM?'You’re here':fmtKm(dist)+' away'}</div>`}
+  </div>
+ </button>`;
+}
+
+function Detail({c,onClose,onCheckIn,busy,status}){
+ return html`<div class="fixed inset-0 z-50 overflow-y-auto fade" style=${{background:`linear-gradient(180deg, ${c.pal[0]}55 0%, var(--bg) 55%)`,paddingTop:'env(safe-area-inset-top,0px)',paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
+  <div class="max-w-[430px] mx-auto min-h-full flex flex-col items-center px-6 pb-8 relative">
+   <button onClick=${onClose} aria-label="Close" class="absolute left-4 top-4 w-9 h-9 rounded-full bg-[var(--card)]/80 flex items-center justify-center text-lg">✕</button>
+   <${Stamp} c=${c} gray=${c.gray} cls="absolute top-24 w-[120%] max-w-none opacity-[.07] pointer-events-none"/>
+   <${Stamp} c=${c} gray=${c.gray} cls="relative mt-16 w-56 drop-shadow-xl"/>
+   <h1 class="relative mt-8 text-[26px] font-bold tracking-tight">${c.name}</h1>
+   <div class="relative text-sm text-[var(--mute)]">${c.country}, India · ${c.tag}</div>
+   <p class="relative mt-6 text-center text-[13px] leading-relaxed text-[var(--ink)]/80">${c.text}</p>
+   ${c.done?html`<p class="relative mt-auto pt-10 text-center text-[11px] text-[var(--mute)]">On ${c.date}, you checked in at ${c.name} and added the <b>${c.name}</b> stamp to your collection.</p>`
+   :html`<div class="relative mt-auto pt-10 w-full text-center">
+    ${status&&html`<p class="mb-3 text-xs text-[var(--mute)]" aria-live="polite">${status}</p>`}
+    <button onClick=${onCheckIn} disabled=${busy} class="w-full h-12 rounded-2xl bg-[var(--accent)] text-[#2a1a0c] font-semibold text-[15px] active:scale-[.98] transition disabled:opacity-60">${busy?'Locating…':'Check In'}</button>
+    <p class="mt-3 text-[11px] text-[var(--mute)]">Locked · Be within ${RADIUS_KM} km of ${c.name} to unlock this stamp.</p>
+   </div>`}
+   <div class="mt-6 w-28 h-1 rounded-full bg-[var(--ink)]/80"></div>
+  </div>
+ </div>`;
+}
+
+function Overlay({c,onDone}){
+ const cols=['#E8884A','#F7C77E','#5B8F6B','#5c8fd6','#f06aa8'];
+ return html`<div onClick=${onDone} class="fixed inset-0 z-[60] bg-black/60 flex flex-col items-center justify-center fade cursor-pointer" role="dialog" aria-label="Stamp unlocked">
+  <div class="relative w-60 h-72 flex items-center justify-center">
+   <div class="ring" style=${{left:'50%',top:'50%',margin:'-7rem 0 0 -7rem',width:'14rem',height:'14rem'}}></div>
+   ${Array.from({length:18},(_,i)=>{const a=i/18*6.283,d=120+(i%3)*45;return html`<span key=${i} class="conf" style=${{background:cols[i%5],'--dx':Math.round(Math.cos(a)*d)+'px','--dy':Math.round(Math.sin(a)*d)+'px'}}></span>`})}
+   <${Stamp} c=${c} cls="colorin relative w-48"/>
+  </div>
+  <div class="text-white text-xl font-bold mt-4 fade">Stamp unlocked!</div>
+  <div class="text-white/80 text-sm mt-1">${c.name}, ${c.country}</div>
+  <div class="text-white/60 text-xs mt-6">Tap to continue</div>
+ </div>`;
+}
+
+function AuthScreen(){
+ const [mode,setMode]=useState('login');
+ const [email,setEmail]=useState('');
+ const [pw,setPw]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [msg,setMsg]=useState('');
+ const signup=mode==='signup';
+ const submit=async e=>{
+  e.preventDefault();
+  if(!CONFIGURED){setMsg('Add your Supabase URL and key at the top of the script first.');return}
+  setBusy(true);setMsg('');
+  const {data,error}=signup?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});
+  setBusy(false);
+  if(error){setMsg(error.message);return}
+  if(signup&&!data.session)setMsg('Check your email to confirm your account, then log in.');
+ };
+ const inp='h-12 rounded-2xl px-4 bg-[var(--card)] border border-[var(--line)] outline-none focus:border-[var(--accent)] text-[15px] text-[var(--ink)]';
+ return html`<div class="max-w-[430px] mx-auto min-h-screen px-6 flex flex-col justify-center">
+  <div class="text-center mb-8">
+   <div class="text-3xl font-bold tracking-tight">StampQuest</div>
+   <div class="text-sm text-[var(--mute)] mt-1">Collect stamps from places you visit</div>
+  </div>
+  <form onSubmit=${submit} class="flex flex-col gap-3">
+   <input type="email" required=${true} autocomplete="email" placeholder="Email" value=${email} onInput=${e=>setEmail(e.target.value)} class=${inp}/>
+   <input type="password" required=${true} minLength=${6} autocomplete=${signup?'new-password':'current-password'} placeholder="Password (min 6 characters)" value=${pw} onInput=${e=>setPw(e.target.value)} class=${inp}/>
+   ${msg&&html`<p class="text-xs text-center text-[var(--mute)]" aria-live="polite">${msg}</p>`}
+   <button type="submit" disabled=${busy} class="h-12 rounded-2xl bg-[var(--accent)] text-[#2a1a0c] font-semibold text-[15px] active:scale-[.98] transition disabled:opacity-60">${busy?'Please wait…':signup?'Sign Up':'Log In'}</button>
+  </form>
+  <button onClick=${()=>{setMode(signup?'login':'signup');setMsg('')}} class="mt-5 text-[13px] text-[var(--mute)] underline underline-offset-4">${signup?'Already have an account? Log in':'New here? Create an account'}</button>
+ </div>`;
+}
+
+function Passport({user}){
+ const [selId,setSelId]=useState(null);
+ const [saved,setSaved]=useState({});
+ const [dists,setDists]=useState(null);
+ const [status,setStatus]=useState('');
+ const [busy,setBusy]=useState(false);
+ const [cele,setCele]=useState(null);
+ const [test,setTest]=useState(()=>location.hash==='#test');
+ const taps=useRef({n:0,t:0});
+ const tap=()=>{const now=Date.now(),r=taps.current;r.n=now-r.t<800?r.n+1:1;r.t=now;if(r.n>=5){r.n=0;setTest(v=>!v)}};
+ const cities=CITIES.map(c=>view(c,saved));
+ const sel=selId?cities.find(c=>c.id===selId):null;
+
+ const loadStamps=async()=>{
+  const {data,error}=await sb.from('user_stamps').select('city_id,unlocked_at');
+  if(error){setStatus('Couldn’t load your stamps: '+error.message);return null}
+  const m={};data.forEach(r=>{m[r.city_id]=r.unlocked_at});
+  setSaved(m);return m;
+ };
+ useEffect(()=>{loadStamps()},[user.id]);
+
+ const checkIn=(targets)=>{
+  if(!navigator.geolocation){setStatus('Location isn’t available on this device or browser.');return}
+  setBusy(true);setStatus('Finding you…');
+  navigator.geolocation.getCurrentPosition(async p=>{
+   const me=[p.coords.latitude,p.coords.longitude],d={};
+   CITIES.forEach(c=>{d[c.id]=km(me,[c.lat,c.lon])});
+   setDists(d);
+   const near=targets.filter(c=>d[c.id]<=RADIUS_KM),fresh=near.filter(c=>!saved[c.id]);
+   if(fresh.length){
+    const {error}=await sb.from('user_stamps').upsert(fresh.map(c=>({user_id:user.id,city_id:c.id})),{onConflict:'user_id,city_id',ignoreDuplicates:true});
+    if(error){setBusy(false);setStatus('Couldn’t save your stamp: '+error.message);return}
+    const m=await loadStamps();
+    setBusy(false);setStatus('');
+    setCele(view(fresh[0],m||{[fresh[0].id]:new Date().toISOString()}));
+   }else{
+    setBusy(false);
+    if(near.length)setStatus(`You’ve already collected the ${near[0].name} stamp.`);
+    else{
+     const n=targets.reduce((a,c)=>d[c.id]<d[a.id]?c:a);
+     setStatus(targets.length===1?`You’re ${fmtKm(d[n.id])} away from ${n.name}. Get within ${RADIUS_KM} km to check in.`:`Nearest: ${n.name}, ${fmtKm(d[n.id])} away. Get within ${RADIUS_KM} km to unlock.`);
+    }
+   }
+  },e=>{
+   setBusy(false);
+   setStatus(e.code===1?'Location permission was denied. Allow it in your browser settings and try again.':e.code===3?'Timed out finding your location. Try again.':'Couldn’t get your location.');
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+ };
+ // Test Unlock only previews the animation in memory; nothing is written to Supabase.
+ const testUnlock=()=>{
+  const c=CITIES.find(x=>!saved[x.id]);
+  if(c){const next={...saved,[c.id]:new Date().toISOString()};setSaved(next);setStatus('');setCele(view(c,next))}
+  else setStatus('All stamps are unlocked. Tap Reset to reload from Supabase.');
+ };
+ const resetAll=()=>{setDists(null);setStatus('Preview cleared.');loadStamps()};
+ const logout=()=>sb.auth.signOut();
+ const closeDetail=()=>{setStatus('');setSelId(null)};
+
+ return html`<div class="max-w-[430px] mx-auto min-h-screen px-4 pb-44">
+  <header class="relative flex items-center justify-center h-12 pt-2">
+   <button aria-label="Back" class="absolute left-0 p-2 text-[var(--mute)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <h1 onClick=${tap} class="text-[15px] font-semibold select-none">My Stamps</h1>
+   <button onClick=${logout} class="absolute right-0 p-2 text-[12px] text-[var(--mute)]">Log out</button>
+  </header>
+  <div class="grid grid-cols-2 gap-x-4 gap-y-5 mt-4">
+   ${cities.map(c=>html`<${Card} key=${c.id} c=${c} dist=${dists?dists[c.id]:null} onOpen=${c=>{setStatus('');setSelId(c.id)}}/>`)}
+  </div>
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-[var(--bg)]/90 backdrop-blur border-t border-[var(--line)]" style=${{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
+   <div class="max-w-[430px] mx-auto px-4 py-3">
+    ${status&&html`<p class="text-center text-xs text-[var(--mute)] mb-2" aria-live="polite">${status}</p>`}
+    <button onClick=${()=>checkIn(CITIES)} disabled=${busy} class="w-full h-12 rounded-2xl bg-[var(--accent)] text-[#2a1a0c] font-semibold text-[15px] active:scale-[.98] transition disabled:opacity-60">${busy?'Locating…':'Check In with GPS'}</button>
+    ${test&&html`<div class="flex gap-2 mt-2">
+     <button onClick=${testUnlock} class="flex-1 h-10 rounded-xl border border-dashed border-[var(--mute)] text-[13px] font-medium">Test Unlock</button>
+     <button onClick=${resetAll} class="h-10 px-4 rounded-xl border border-[var(--line)] text-[13px] text-[var(--mute)]">Reset</button>
+    </div>`}
+   </div>
+  </div>
+  ${sel&&html`<${Detail} c=${sel} busy=${busy} status=${status} onClose=${closeDetail} onCheckIn=${()=>checkIn([CITIES.find(x=>x.id===sel.id)])}/>`}
+  ${cele&&html`<${Overlay} c=${cele} onDone=${()=>{setSelId(cele.id);setCele(null)}}/>`}
+ </div>`;
+}
+
+function App(){
+ const [user,setUser]=useState(null);
+ const [ready,setReady]=useState(false);
+ useEffect(()=>{
+  sb.auth.getSession().then(({data})=>{setUser(data.session?data.session.user:null);setReady(true)});
+  const {data:{subscription}}=sb.auth.onAuthStateChange((_e,session)=>{setUser(session?session.user:null)});
+  return ()=>subscription.unsubscribe();
+ },[]);
+ if(!ready)return html`<div class="min-h-screen flex items-center justify-center text-sm text-[var(--mute)]">Loading…</div>`;
+ return user?html`<${Passport} key=${user.id} user=${user}/>`:html`<${AuthScreen}/>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
