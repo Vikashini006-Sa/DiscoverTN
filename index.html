@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>StampQuest · Tamil Nadu</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F7F3EA;--ink:#1c1b18;--mute:#8a857a;--card:#fffdf8;--line:#e6dfcf;--accent:#E8884A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d1b17;--ink:#f3ede0;--mute:#a39d8f;--card:#27241f;--line:#3a362e}}
@@ -16,10 +16,33 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sys
 @keyframes ring{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(2.4)}}
 .conf{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;animation:conf 1.2s ease-out .5s both}
 @keyframes conf{from{opacity:1;transform:translate(0,0) rotate(0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(360deg)}}
-.colorin{animation:slam .7s cubic-bezier(.2,.9,.3,1.2) both,colorin 1s ease .6s both}
+.colorin{animation:spinin 1.1s cubic-bezier(.2,.8,.2,1) both,colorin 1s ease .7s both}
+@keyframes spinin{0%{opacity:0;transform:scale(.2) rotate(-900deg)}60%{opacity:1;transform:scale(1.15) rotate(12deg)}100%{opacity:1;transform:scale(1) rotate(-2deg)}}
+.inkslam{animation:inkslam .55s cubic-bezier(.2,.9,.25,1) both}
+@keyframes inkslam{0%{opacity:0;transform:rotate(var(--tilt)) scale(2)}60%{opacity:.95}100%{opacity:.95;transform:rotate(var(--tilt)) scale(1)}}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+.pc3d{perspective:1400px;cursor:pointer}
+.pcin{position:relative;width:100%;aspect-ratio:3/2;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.pcin.flipped{transform:rotateY(180deg)}
+.pcface {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(40,25,5,.28);
+  padding: 0 !important;
+  background: transparent;
+}
+.pcface.back {transform: rotateY(180deg);}
+.paper{background-color:#f6efdc;background-image:radial-gradient(rgba(120,90,40,.07) 1px,transparent 1px);background-size:5px 5px}
+.hand{font-family:'Caveat','Bradley Hand','Segoe Script',cursive}
+.zoomin{animation:zoomin .45s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes zoomin{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 @keyframes slam{0%{opacity:0;transform:scale(2.6) rotate(-20deg)}55%{opacity:1;transform:scale(.9) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(-2deg)}}
 @keyframes colorin{from{filter:grayscale(1)}to{filter:grayscale(0)}}
-@media (prefers-reduced-motion:reduce){.colorin{animation:none}.ring,.conf{display:none}}
+@media (prefers-reduced-motion:reduce){.colorin,.inkslam,.zoomin{animation:none}.pcin{transition:none}.ring,.conf{display:none}}
 </style>
 </head>
 <body>
@@ -31,38 +54,80 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',sys
 <script>
 const {useState,useEffect,useRef}=React;
 const html=htm.bind(React.createElement);
+
+
 const SUPABASE_URL='https://wakyqiyzktikfgqjgmuq.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_VCLIO-jCkqYKeDeP74EYKw_M0gUAdyo';      
+const SUPABASE_ANON_KEY='sb_publishable_VCLIO-jCkqYKeDeP74EYKw_M0gUAdyo';  // Project Settings → API → anon / publishable key
 // ========================================================
 const CONFIGURED=!SUPABASE_URL.includes('YOUR-PROJECT')&&!SUPABASE_ANON_KEY.includes('YOUR-ANON');
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 const G={
+ chennai:'<path d="M100 83L36 68M100 83L164 68" stroke="#FFE9A8" stroke-width="3" opacity=".55"/><path d="M92 172L96 98H104L108 172Z" fill="#f4f0e6"/><path d="M94.5 140L95.4 118H104.6L105.5 140Z M93 168L93.6 152H106.4L107 168Z" fill="#c8372d"/><rect x="94" y="88" width="12" height="10" fill="#333"/><path d="M92 88L100 78L108 88Z" fill="#c8372d"/><path d="M100 78V72" stroke="#333" stroke-width="2"/><path d="M70 172H130V177H70Z" fill="#e8cf9a"/><path d="M30 60q6-6 12 0q6-6 12 0M146 92q5-5 10 0q5-5 10 0" stroke="#333" stroke-width="1.6" fill="none"/><g stroke="#fff" stroke-width="2" fill="none" opacity=".75"><path d="M18 184Q34 176 50 184T82 184T114 184T146 184T178 184"/><path d="M30 192Q46 186 62 192T94 192T126 192T158 192"/></g>',
+ madurai:'<path d="M0 172V164H60V172Z M140 164H200V172H140Z" fill="#4a2a22"/><path d="M60 172H140V158H60Z M66 158H134V146H66Z M72 146H128V135H72Z M78 135H122V125H78Z M84 125H116V116H84Z M90 116H110V108H90Z" fill="#4a2a22"/><path d="M88 108Q100 90 112 108Z" fill="#4a2a22"/><g fill="#4a2a22"><circle cx="94" cy="92" r="2.2"/><circle cx="100" cy="86" r="2.2"/><circle cx="106" cy="92" r="2.2"/></g><path d="M93 172V160a7 7 0 0 1 14 0V172Z" fill="#F4D9B0"/><g stroke="#F4D9B0" stroke-width="1.5" opacity=".7"><path d="M72 152H128M78 141H122M84 130H116"/></g>',
+ ooty:'<path d="M0 148Q50 108 92 138T200 118V176H0Z" fill="#3e7a3f" opacity=".85"/><path d="M0 160Q60 140 100 156T200 140M0 170Q60 152 100 166T200 152" stroke="#2b5a2e" stroke-width="1.5" fill="none"/><g fill="#1f4a32"><path d="M26 150L34 126L42 150Z"/><path d="M150 140L158 114L166 140Z"/></g><path d="M0 182Q100 160 200 182" stroke="#333" stroke-width="2" fill="none"/><rect x="58" y="158" width="8" height="12" fill="#333"/><rect x="66" y="162" width="18" height="10" rx="2" fill="#2d4f8a"/><rect x="86" y="162" width="20" height="10" rx="2" fill="#2d4f8a"/><rect x="108" y="162" width="20" height="10" rx="2" fill="#2d4f8a"/><g fill="#f5ecd0"><rect x="89" y="165" width="14" height="3"/><rect x="111" y="165" width="14" height="3"/></g><g fill="#fff" opacity=".8"><circle cx="58" cy="150" r="4"/><circle cx="50" cy="142" r="5"/></g>',
+
  salem:'<path d="M0 152L58 102L94 140L132 94L200 152V176H0Z" fill="#2f5a45" opacity=".75"/><path d="M14 168Q60 150 100 164T186 156" stroke="#1f4a32" stroke-width="2" fill="none"/><g fill="#1f4a32"><circle cx="38" cy="172" r="9"/><circle cx="64" cy="176" r="9"/><circle cx="92" cy="173" r="9"/><circle cx="120" cy="177" r="9"/><circle cx="148" cy="173" r="9"/></g><g fill="#c8372d"><circle cx="35" cy="170" r="1.8"/><circle cx="41" cy="174" r="1.8"/><circle cx="62" cy="174" r="1.8"/><circle cx="90" cy="171" r="1.8"/><circle cx="118" cy="175" r="1.8"/><circle cx="150" cy="171" r="1.8"/></g>',
- chennai:'<path d="M92 172L96 98H104L108 172Z" fill="#f4f0e6"/><path d="M94.5 140L95.4 118H104.6L105.5 140Z M93 168L93.6 152H106.4L107 168Z" fill="#c8372d"/><rect x="94" y="88" width="12" height="10" fill="#333"/><path d="M92 88L100 78L108 88Z" fill="#c8372d"/><path d="M100 78V72" stroke="#333" stroke-width="2"/><path d="M70 172H130V177H70Z" fill="#e8cf9a"/><g stroke="#fff" stroke-width="2" fill="none" opacity=".75"><path d="M18 184Q34 176 50 184T82 184T114 184T146 184T178 184"/><path d="M30 192Q46 186 62 192T94 192T126 192T158 192"/></g>',
- madurai:'<path d="M60 172H140V158H60Z M66 158H134V146H66Z M72 146H128V135H72Z M78 135H122V125H78Z M84 125H116V116H84Z M90 116H110V108H90Z" fill="#4a2a22"/><path d="M88 108Q100 90 112 108Z" fill="#4a2a22"/><g fill="#4a2a22"><circle cx="94" cy="92" r="2.2"/><circle cx="100" cy="86" r="2.2"/><circle cx="106" cy="92" r="2.2"/></g><path d="M93 172V160a7 7 0 0 1 14 0V172Z" fill="#F4D9B0"/><g stroke="#F4D9B0" stroke-width="1.5" opacity=".7"><path d="M72 152H128M78 141H122M84 130H116"/></g>',
- ooty:'<path d="M0 148Q50 108 92 138T200 118V176H0Z" fill="#3e7a3f" opacity=".85"/><path d="M20 160Q60 140 100 156T186 140M20 170Q60 152 100 166T186 152" stroke="#2b5a2e" stroke-width="1.5" fill="none"/><path d="M0 182Q100 160 200 182" stroke="#333" stroke-width="2" fill="none"/><rect x="58" y="158" width="8" height="12" fill="#333"/><rect x="66" y="162" width="18" height="10" rx="2" fill="#2d4f8a"/><rect x="86" y="162" width="20" height="10" rx="2" fill="#2d4f8a"/><rect x="108" y="162" width="20" height="10" rx="2" fill="#2d4f8a"/><g fill="#f5ecd0"><rect x="89" y="165" width="14" height="3"/><rect x="111" y="165" width="14" height="3"/></g><g fill="#fff" opacity=".8"><circle cx="58" cy="150" r="4"/><circle cx="50" cy="142" r="5"/></g>',
  kanyakumari:'<circle cx="100" cy="118" r="30" fill="#FFE29A" opacity=".85"/><path d="M66 176L76 152H124L134 176Z" fill="#2a2a2a"/><rect x="86" y="134" width="28" height="18" fill="#333"/><path d="M94 134L96 98H104L106 134Z" fill="#333"/><circle cx="100" cy="91" r="6" fill="#333"/><path d="M104 104L113 94" stroke="#333" stroke-width="3" stroke-linecap="round"/><g stroke="#fff" stroke-width="2" fill="none" opacity=".6"><path d="M18 184Q34 177 50 184T82 184T114 184T146 184T178 184"/><path d="M30 193Q46 187 62 193T94 193T126 193T158 193"/></g>',
  thanjavur:'<path d="M60 172H140V162H132V152H126V143H121V135H117V128H113V122H87V128H83V135H79V143H74V152H68V162H60Z" fill="#4a3320"/><path d="M88 122Q100 100 112 122Z" fill="#4a3320"/><rect x="99" y="90" width="2" height="12" fill="#4a3320"/><circle cx="100" cy="88" r="3.2" fill="#4a3320"/><path d="M94 172V160a6 6 0 0 1 12 0V172Z" fill="#F7D9A8"/><g stroke="#F7D9A8" stroke-width="1.5" opacity=".65"><path d="M70 157H130M76 147H124M82 138H118"/></g>'
 };
 const CITIES=[
- {id:'salem',lat:11.6643,lon:78.1460,name:'Salem',country:'Tamil Nadu',tag:'Steel City & Hills',img:'https://i.postimg.cc/KzcNH4Vv/file-00000000b7b882089bf393cdd79c41fb.png',pal:['#8FC9B8','#F2E3A9','#3f6b4a'],gray:true,
-  text:'Where mango orchards give way to misty ridges. Climb the hairpin bends to Yercaud and let coffee blossoms, cool mornings and a steel city’s hum below teach you that a place can hold both fire and calm.'},
- {id:'chennai',lat:13.0827,lon:80.2707,name:'Chennai',country:'Tamil Nadu',tag:'Marina & Lighthouse',img:'https://i.postimg.cc/CL2QnC2S/file-000000004e1c8208a5e265a232af68f3.png',pal:['#F6B48A','#FBE3B8','#2f7fa0'],gray:true,
-  text:'Dawn on the Marina: a lighthouse keeps watch while the Bay of Bengal folds itself onto the sand. Filter coffee, Carnatic evenings and old Madras stories drift in on the salt breeze.'},
- {id:'madurai',lat:9.9252,lon:78.1198,name:'Madurai',country:'Tamil Nadu',tag:'Temple City',pal:['#E9A3B5','#FBD9A8','#7a3b2c'],gray:true,
-  text:'A city that never quite sleeps, woken by temple bells before the sun. Meenakshi’s gopurams rise in painted tiers, and the streets around them hum with jasmine, lamplight and centuries of devotion.'},
- {id:'ooty',lat:11.4102,lon:76.6950,name:'Ooty',country:'Tamil Nadu',tag:'Queen of Hill Stations',img:'https://i.postimg.cc/Mpjr7MkN/file-00000000fd60820883de00cbcd53d1b3.png',pal:['#A9D7E8','#E6F0D2','#5b9a4f'],gray:true,
-  text:'A little blue train threads through eucalyptus mist, climbing slowly toward the Queen of Hills. Tea terraces roll out like green velvet, and every bend smells of rain and warm cups.'},
- {id:'kanyakumari',lat:8.0883,lon:77.5385,name:'Kanyakumari',country:'Tamil Nadu',tag:'Land’s End Sunsets',pal:['#F0825A','#FBD27A','#1f5f8f'],gray:true,
-  text:'Land’s end, where three seas meet and the sun melts into all of them. Thiruvalluvar stands tall on his rock, a quiet verse carved against the horizon while the waves recite along.'},
- {id:'thanjavur',lat:10.7870,lon:79.1378,name:'Thanjavur',country:'Tamil Nadu',tag:'Chola Temple Town',pal:['#F2B8A0','#FCE6B8','#6b4a2a'],gray:true,
-  text:'Granite dreamed into a sky-tall tower. Brihadeeswarar casts its Chola shadow across rice fields, where bronze, music and ancient paintings still carry a thousand years of devotion.'}
+ {id:'salem',lat:11.6643,lon:78.1460,name:'Salem',state:'Tamil Nadu',theme:'hills',tag:'Steel City & Hills',img:'https://i.postimg.cc/LsxXSy8x/1796122125394.png ',pal:['#8FC9B8','#F2E3A9','#3f6b4a'],gray:true,
+  text:'Where mango orchards give way to misty ridges. Climb the hairpin bends to Yercaud and let coffee blossoms and cool mornings teach you how a place can hold both fire and calm.',
+  stamps:[
+   {id:'salem-arch',img:'https://i.postimg.cc/nr6bJ5NL/IMG-20261130-151416.png',cat:'arch',name:'Yercaud Lake',story:'The calm waters of Yercaud Lake sit among the wooded Shevaroy Hills. A favourite stop for boating and quiet walks, it captures the cool hill-station mood above Salem.'},
+   {id:'salem-food',img:'https://i.postimg.cc/qq9VTYWB/IMG-20261130-151430.png',cat:'food',name:'Salem Mango (Malgova)',story:'Salem’s orchards grow some of Tamil Nadu’s most loved mangoes, with Malgova a famous favourite. Summer markets glow with golden piles of fruit.'},
+   {id:'salem-mettur',img:'https://i.postimg.cc/NFWqcVZf/IMG-20261130-151450.png',cat:'arch',name:'Mettur Dam',story:'Built across the Kaveri River, Mettur Dam is one of Tamil Nadu’s major water reservoirs. Its broad wall and surrounding hills make it a landmark of the Salem region.'}]},
+ {id:'chennai',lat:13.0827,lon:80.2707,name:'Chennai',state:'Tamil Nadu',theme:'coastal',tag:'Marina & Lighthouse',img:'https://i.postimg.cc/R0SFjr4X/1796122190432.png',pal:['#F6B48A','#FBE3B8','#2f7fa0'],gray:true,
+  text:'Dawn on the Marina: a lighthouse keeps watch while the Bay of Bengal folds itself onto the sand. Filter coffee and Carnatic evenings drift in on the salt breeze.',
+  stamps:[
+   {id:'chennai-arch',img:'https://i.postimg.cc/Vv3Q8T25/IMG-20261130-151521.png',cat:'arch',name:'Chennai Lighthouse',story:'Standing on the Marina, the present tower dates from 1977 and is known for its lift to the top. From the deck you can watch fishing boats meet the Bay of Bengal.'},
+   {id:'chennai-food',cat:'food',name:'Filter Coffee',story:'A strong decoction, frothy milk and a steel tumbler-and-davara set make the classic South Indian filter coffee. A Chennai morning rarely begins without one.'},
+   {id:'chennai-culture',cat:'culture',name:'Margazhi Music Season',story:'Every December, Chennai’s sabhas fill with Carnatic concerts and dance recitals. Music lovers pack the halls from morning to night.'},{id:'chennai-high-court',img:'https://i.postimg.cc/8cqQS3xj/IMG-20261130-151535.png',cat:'arch',name:'Madras High Court',story:'The red Indo-Saracenic buildings of the Madras High Court are among Chennai’s best-known heritage landmarks, with ornate towers and domes near the harbour.'}]},
+ {id:'madurai',lat:9.9252,lon:78.1198,name:'Madurai',state:'Tamil Nadu',theme:'temple',tag:'Temple City',img:'https://i.postimg.cc/sfqM104D/1796121928503.png',pal:['#E9A3B5','#FBD9A8','#7a3b2c'],gray:true,
+  text:'A city that never quite sleeps, woken by temple bells before the sun. Meenakshi’s gopurams rise in painted tiers above streets that hum with jasmine and lamplight.',
+  stamps:[
+   {id:'madurai-arch',img:'https://i.postimg.cc/QCRG3Pvh/IMG-20261130-151325.png',cat:'arch',name:'Meenakshi Amman Temple',story:'Fourteen painted gopurams rise above this ancient temple dedicated to Goddess Meenakshi. The tallest tower glitters with thousands of sculpted figures.'},
+   {id:'madurai-food',img:'https://i.postimg.cc/L5rKp7Gm/IMG-20261130-151358.png',cat:'food',name:'Jigarthanda',story:'This chilled Madurai drink blends milk, almond gum and ice cream over sweet syrup. Locals cool off with a tall glass after temple visits.'},
+   {id:'madurai-culture',cat:'culture',name:'Chithirai Festival',story:'Each spring the city celebrates the divine wedding of Meenakshi and Sundareswarar. Streets fill with chariots, music and devotees from far and wide.'},{id:'madurai-jasmine',img:'https://i.postimg.cc/Fz254qw4/IMG-20261130-151342.png',cat:'culture',name:'Madurai Malli',story:'Madurai Malli is prized for its rich fragrance and tightly packed petals. Jasmine garlands are woven into the city’s markets, rituals and celebrations.'}]},
+ {id:'ooty',lat:11.4102,lon:76.6950,name:'Ooty',state:'Tamil Nadu',theme:'hills',tag:'Queen of Hill Stations',img:'https://i.postimg.cc/QMftD6d0/1796122092599.png ',pal:['#A9D7E8','#E6F0D2','#5b9a4f'],gray:true,
+  text:'A little blue train threads through eucalyptus mist, climbing slowly toward the Queen of Hills. Tea terraces roll out like green velvet, and every bend smells of rain.',
+  stamps:[
+   {id:'ooty-arch',img:'https://i.postimg.cc/hvHWBwNv/IMG-20261130-151507.png',cat:'arch',name:'Nilgiri Mountain Railway',story:'A rack-and-pinion line climbs from Mettupalayam into the Nilgiri hills and is a UNESCO World Heritage site. Its little blue coaches cross bridges and tunnels through the mist.'},
+   {id:'ooty-food',cat:'food',name:'Ooty Varkey',story:'This crisp, flaky, layered biscuit is a hill-station classic from Ooty’s old bakeries. It tastes best with a hot cup of Nilgiri tea.'},
+   {id:'ooty-culture',cat:'culture',name:'Toda Embroidery',story:'The Toda community of the Nilgiris stitches bold red and black threads into white shawls. Every pattern is worked by hand and carries local meaning.'},{id:'ooty-glasshouse',img:'https://i.postimg.cc/KjdS2VC1/IMG-20261130-151707.png',cat:'culture',name:'Botanical Garden Glasshouse',story:'Ooty’s Government Botanical Garden is known for its landscaped lawns, rare plants and glasshouse. It offers a peaceful pause among the Nilgiri hills.'}]},
+ {id:'kanyakumari',lat:8.0883,lon:77.5385,name:'Kanyakumari',state:'Tamil Nadu',theme:'coastal',tag:'Land’s End Sunsets',img:'https://i.postimg.cc/LsxXSy8D/1796122029489.png',pal:['#F0825A','#FBD27A','#1f5f8f'],gray:true,
+  text:'Land’s end, where three seas meet and the sun melts into all of them. Thiruvalluvar stands tall on his rock while the waves recite along.',
+  stamps:[
+   {id:'kanyakumari-arch',img:'https://i.postimg.cc/BZyGHLbx/IMG-20261130-151549.png',cat:'arch',name:'Thiruvalluvar Statue',story:'The 133-foot statue honours the poet who wrote the Tirukkural, matching the book’s 133 chapters. It stands on a rock just off the shore.'},
+   {id:'kanyakumari-food',cat:'food',name:'Seafood Meals',story:'Fresh catch from the southern coast arrives as fried fish, spicy curry and rice. The shoreline smells of salt and coconut oil.'},
+   {id:'kanyakumari-culture',img:'https://i.postimg.cc/44MTV7yp/IMG-20261130-151607.png',cat:'culture',name:'Vivekananda Rock Memorial',story:'Swami Vivekananda is said to have meditated on this rock in 1892, and the memorial was completed in 1970. Ferries carry visitors across water where three seas meet.'}]},
+ {id:'thanjavur',lat:10.7870,lon:79.1378,name:'Thanjavur',state:'Tamil Nadu',theme:'temple',tag:'Chola Temple Town',img:'https://i.postimg.cc/nL3zxdhT/1796121987537.png',pal:['#F2B8A0','#FCE6B8','#6b4a2a'],gray:true,
+  text:'Granite dreamed into a sky-tall tower. Brihadeeswarar casts its Chola shadow across rice fields, where bronze, music and ancient paintings still carry a thousand years of devotion.',
+  stamps:[
+   {id:'thanjavur-arch',img:'https://i.postimg.cc/63pNLCCM/IMG-20261130-151012.png',cat:'arch',name:'Brihadeeswarar Temple',story:'Built by Rajaraja Chola I and completed in 1010 CE, this UNESCO site rises about 66 metres tall. Its carved granite glows golden at sunset.'},
+   {id:'thanjavur-food',img:'https://i.postimg.cc/zv9ZrM6s/IMG-20261130-151025.png',cat:'food',name:'Banana-Leaf Meal',story:'The fertile Kaveri delta feeds a feast of rice, sambar and payasam served on a banana leaf. Every dish arrives in its own proper place.'},
+   {id:'thanjavur-culture',img:'https://i.postimg.cc/T1ZM6SFZ/IMG-20261130-151036.png',cat:'culture',name:'Thanjavur Painting',story:'Bright colours, gold leaf and glass beads bring gods to life in this local art form. Each panel is built up layer by layer.'},{id:'thanjavur-veena',img:'https://i.postimg.cc/Rhj5B82r/IMG-20261130-151052.png',cat:'culture',name:'Thanjavur Veena',story:'Thanjavur is renowned for its handcrafted veenas, a celebrated instrument of Carnatic music. Skilled makers shape and decorate each instrument by hand.'},{id:'thanjavur-nataraja',img:'https://i.postimg.cc/XqTSbhmt/IMG-20261130-151106.png',cat:'culture',name:'Nataraja Bronze',story:'The Chola bronze tradition is famed for expressive sacred sculptures. Nataraja, Shiva as the cosmic dancer, is one of its most recognised forms.'},{id:'thanjavur-doll',img:'https://i.postimg.cc/brKchM4P/IMG-20261130-151118.png',cat:'culture',name:'Thanjavur Dancing Doll',story:'This colourful traditional bobble-head doll is known for its gently swaying movement. It is a distinctive craft associated with Thanjavur.'}]}
 ];
+const THEMES={
+ temple:{label:'Temple Architecture',ink:'#9e2a2b',icon:'<g fill="currentColor"><path d="M49 48H71V44H68V40H65.5V36H63V32H57V36H54.5V40H52V44H49Z"/><rect x="59.2" y="27" width="1.6" height="5"/></g>'},
+ hills:{label:'Misty Hill Stations',ink:'#2d6a4f',icon:'<path d="M45 48L54 33L58.5 40L64.5 29L75 48Z" fill="currentColor"/>'},
+ coastal:{label:'Coastal & Heritage',ink:'#1d3557',icon:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M46 33q4-4 8 0t8 0t8 0t4 0"/><path d="M46 40q4-4 8 0t8 0t8 0t4 0"/><path d="M46 47q4-4 8 0t8 0t8 0t4 0"/></g>'}
+};
+const TRAILS=[{id:'all',label:'All Stamps'},{id:'temple',label:'Temple Architecture'},{id:'hills',label:'Misty Hill Stations'},{id:'coastal',label:'Coastal & Heritage'}];
+const CATS=[{id:'all',label:'All'},{id:'arch',label:'Architecture'},{id:'food',label:'Food'},{id:'culture',label:'Culture'}];
+const CATNAME={arch:'Architecture',food:'Food',culture:'Culture'};
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const PHOTO_CROP=1.2; // zooms photo stamps in to trim any white frame baked into the image (set 1 for no crop)
+const LS=u=>'stampquest:v2:'+u;
+function lsGet(u){try{const v=JSON.parse(localStorage.getItem(LS(u)));return {stamps:(v&&v.stamps)||{},pending:(v&&v.pending)||{}}}catch(e){return {stamps:{},pending:{}}}}
+function lsSet(u,v){try{localStorage.setItem(LS(u),JSON.stringify(v))}catch(e){}}
+const isNetErr=e=>!!e&&/fetch|network|offline|failed/i.test(e.message||'');
+const rowFor=(c,uid,at)=>({user_id:uid,city_id:c.id,theme:c.theme,state:c.state,ink_color:THEMES[c.theme].ink,...(at?{unlocked_at:at}:{})});
 const RADIUS_KM=15;
 const fmtKm=d=>d<10?d.toFixed(1)+' km':Math.round(d).toLocaleString()+' km';
 function km(a,b){const r=x=>x*Math.PI/180,R=6371,dLa=r(b[0]-a[0]),dLo=r(b[1]-a[1]);const s=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
-function view(c,saved){const d=saved[c.id];return d?{...c,done:true,gray:false,gps:true,date:new Date(d).toLocaleDateString('en-GB')}:c}
+function view(c,saved){const d=saved[c.id];return d?{...c,done:true,gray:false,gps:true,at:d,date:new Date(d).toLocaleDateString('en-GB')}:c}
 
 function artUri(c){
  const [t,b,g]=c.pal;
@@ -83,62 +148,292 @@ function Stamp({c,cls,gray}){
  return html`<div class=${cls} style=${{aspectRatio:'200/230'}} role="img" aria-label=${c.name+' stamp'}>
   <div class=${'relative w-full h-full overflow-hidden '+(gray?'grayscale':'')} style=${MASKSTYLE}>
    ${c.img&&!bad
-    ?html`<img src=${c.img} alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover block" onError=${()=>setBad(true)}/>`
+    ?html`<img src=${c.img} alt="" referrerpolicy="no-referrer" class="w-full h-full object-contain bg-white block" onError=${()=>setBad(true)}/>`
     :html`<img src=${artUri(c)} alt="" class="w-full h-full object-cover block"/>`}
-   <div class="absolute inset-x-0 bottom-0 h-[14%] bg-black/35 text-white text-[11px] font-bold tracking-[.1em] flex items-center pl-[11%]">${c.name.toUpperCase()}</div>
   </div>
  </div>`;
 }
 
 const Lock=()=>html`<svg class="inline-block ml-1 -mt-0.5" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>`;
+const ICONS = {
+  arch: `
+    <path d="M54 176V122L100 84L146 122V176Z"
+      fill="#2a1c12" opacity=".8"/>
+    <path d="M86 176V146a14 14 0 0 1 28 0V176Z"
+      fill="#F7E3B8"/>
+    <rect x="96" y="68" width="8" height="16"
+      fill="#2a1c12"/>
+  `,
+  food: `
+    <path d="M50 118H150Q150 168 100 176Q50 168 50 118Z"
+      fill="#2a1c12" opacity=".8"/>
+    <rect x="44" y="112" width="112" height="8"
+      rx="4" fill="#2a1c12"/>
+    <path d="M78 100q-8-14 0-26M100 100q-8-14 0-26M122 100q-8-14 0-26"
+      stroke="#fff" stroke-width="5"
+      stroke-linecap="round" fill="none"/>
+  `,
+  culture: `
+    <path d="M100 176Q64 146 100 92Q136 146 100 176Z
+      M100 176Q50 168 56 122Q98 138 100 176Z
+      M100 176Q150 168 144 122Q102 138 100 176Z"
+      fill="#2a1c12" opacity=".8"/>
+  `
+};
+function miniUri(c,it){
+ const [t,b,g]=c.pal;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="230" fill="url(#s)"/><path d="M0 182Q60 160 100 178T200 170V230H0Z" fill="${g}" opacity=".85"/>${ICONS[it.cat]}</svg>`;
+ return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+function MiniStamp({it,c,cls,gray}){
+ const [bad,setBad]=useState(false);
+ const photo=it.img&&!bad;
 
-function Card({c,onOpen,dist}){
- return html`<button onClick=${()=>onOpen(c)} class="text-left active:scale-[.97] transition-transform">
-  <${Stamp} c=${c} gray=${c.gray} cls="w-full drop-shadow-md"/>
-  <div class="mt-2 px-1">
-   <div class="text-[15px] font-semibold leading-tight">${c.name}${!c.done&&html`<${Lock}/>`}</div>
+ return html`
+  <div class=${cls+' relative drop-shadow-md'} style=${{aspectRatio:'200/230'}}>
+   <div class="absolute inset-0 bg-[#e8d5ad] p-[5px]"
+        style=${{clipPath:'polygon(0 5%,5% 5%,5% 0,95% 0,95% 5%,100% 5%,100% 95%,95% 95%,95% 100%,5% 100%,5% 95%,0 95%)'}}>
+    <div class=${'w-full h-full overflow-hidden '+(gray?'grayscale':'')}>
+     <img
+      src=${photo?it.img:miniUri(c,it)}
+      alt=""
+      referrerpolicy="no-referrer"
+      class="w-full h-full object-cover block"
+      onError=${()=>setBad(true)}
+     />
+     <div class="absolute inset-[5px] border-2 border-[#fff0c9]/80 pointer-events-none"></div>
+    </div>
+   </div>
+  </div>`;
+}
+function Art({c,gray}) {
+ const [bad,setBad]=useState(false);
+ const photo=c.img&&!bad;
+
+ return html`
+  <img
+   src=${photo?c.img:artUri(c)}
+   alt=${c.name}
+   referrerpolicy="no-referrer"
+   class=${'absolute inset-0 w-full h-full object-cover block '+(gray?'grayscale':'')}
+   style=${{objectPosition:'center'}}
+   onError=${()=>{
+     if(!bad) setBad(true);
+   }}
+  />`;
+}
+
+function Card({c,i,onOpen,dist}){
+ return html`<button disabled=${!c.done} onClick=${()=>c.done&&onOpen(c)} class="block w-full text-left mb-5 break-inside-avoid active:scale-[.97] transition-transform disabled:cursor-not-allowed">
+  <div class="relative w-full rounded-[16px] bg-[#f5eadb] p-[3.25%]"
+       style=${{aspectRatio:'3/2',boxShadow:'0 6px 14px rgba(60,40,10,.22)'}}>
+   <div class="relative w-full h-full overflow-hidden rounded-[10px]">
+    <${Art} c=${c} gray=${c.gray}/>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>
+    <div class="absolute left-3 bottom-3 text-white hand leading-none"
+         style=${{textShadow:'1px 2px 5px rgba(0,0,0,.55)'}}>
+     <div class="text-[14px]">Greetings from</div>
+     <div class="text-[32px] font-bold">${c.name}</div>
+    </div>
+    ${!c.done&&html`<span class="absolute right-2 top-2 w-7 h-7 rounded-full bg-black/45 text-white flex items-center justify-center"><${Lock}/></span>`}
+   </div>
+   ${c.done&&html`<${Postmark} c=${c} cls="absolute -right-3 -bottom-5 w-[45%] aspect-square pointer-events-none"/>`}
+  </div>
+  <div class="mt-2.5 px-1">
+   <div class="text-[15px] font-semibold leading-tight">${c.name}</div>
    <div class="text-[11px] text-[var(--mute)] mt-0.5">${c.tag}</div>
    ${dist!=null&&html`<div class="text-[11px] text-[var(--mute)]">${dist<=RADIUS_KM?'You’re here':fmtKm(dist)+' away'}</div>`}
   </div>
  </button>`;
 }
 
-function Detail({c,onClose,onCheckIn,busy,status}){
- return html`<div class="fixed inset-0 z-50 overflow-y-auto fade" style=${{background:`linear-gradient(180deg, ${c.pal[0]}55 0%, var(--bg) 55%)`,paddingTop:'env(safe-area-inset-top,0px)',paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
-  <div class="max-w-[430px] mx-auto min-h-full flex flex-col items-center px-6 pb-8 relative">
-   <button onClick=${onClose} aria-label="Close" class="absolute left-4 top-4 w-9 h-9 rounded-full bg-[var(--card)]/80 flex items-center justify-center text-lg">✕</button>
-   <${Stamp} c=${c} gray=${c.gray} cls="absolute top-24 w-[120%] max-w-none opacity-[.07] pointer-events-none"/>
-   <${Stamp} c=${c} gray=${c.gray} cls="relative mt-16 w-56 drop-shadow-xl"/>
-   <h1 class="relative mt-8 text-[26px] font-bold tracking-tight">${c.name}</h1>
-   <div class="relative text-sm text-[var(--mute)]">${c.country}, India · ${c.tag}</div>
-   <p class="relative mt-6 text-center text-[13px] leading-relaxed text-[var(--ink)]/80">${c.text}</p>
-   ${c.done?html`<p class="relative mt-auto pt-10 text-center text-[11px] text-[var(--mute)]">On ${c.date}, you checked in at ${c.name} and added the <b>${c.name}</b> stamp to your collection.</p>`
-   :html`<div class="relative mt-auto pt-10 w-full text-center">
+function Postmark({c,fresh,cls,delay}){
+ const th=THEMES[c.theme],d=new Date(c.at),nm=c.name.toUpperCase(),k=c.id;
+ const txt=`${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+ let h=0;for(const ch of c.id+String(c.at).slice(0,10))h=(h*31+ch.charCodeAt(0))>>>0;
+ const tilt=((h%2401)/100-12).toFixed(1);
+ return html`<svg viewBox="0 0 120 120" role="img" aria-label=${`Postmark: ${c.name}, ${c.state}, ${txt}`} class=${(cls||'absolute -right-10 -bottom-10 w-32 aspect-square pointer-events-none')+(fresh?' inkslam':'')} style=${{color:th.ink,mixBlendMode:'multiply',opacity:.95,transform:`rotate(${tilt}deg)`,'--tilt':tilt+'deg',...(fresh&&delay?{animationDelay:delay}:{})}}>
+  <defs>
+   <path id=${'pmTop-'+k} d="M19 60A41 41 0 0 1 101 60"/>
+   <path id=${'pmBot-'+k} d="M11 60A49 49 0 0 0 109 60"/>
+   <filter id=${'pmInk-'+k} x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4" result="t"/>
+    <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.1" result="holes"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="1.2" result="d"/>
+    <feComposite in="d" in2="holes" operator="in"/>
+   </filter>
+  </defs>
+  <g filter=${`url(#pmInk-${k})`} fill="none" stroke="currentColor">
+   <circle cx="60" cy="60" r="57" strokeWidth="3.4"/>
+   <circle cx="60" cy="60" r="53" strokeWidth="1.4"/>
+   <path d="M28.2 48A34 34 0 0 1 91.8 48M28.2 72A34 34 0 0 0 91.8 72" strokeWidth="2"/>
+   <rect x="8" y="48" width="104" height="24" rx="2" fill="currentColor" stroke="none"/>
+   <g fill="currentColor" stroke="none" fontFamily="Inter,Arial,sans-serif" fontWeight="800" textAnchor="middle">
+    <text fontSize="7.8" letterSpacing=".8"><textPath href=${'#pmTop-'+k} startOffset="50%">TAMIL NADU PASSPORT</textPath></text>
+    <text fontSize="9" letterSpacing="2.2"><textPath href=${'#pmBot-'+k} startOffset="50%">${c.state.toUpperCase()}</textPath></text>
+    <rect x="24" y="52" width="72" height="16" rx="3" fill="#fff1cf" stroke="#4a3420" strokeWidth=".8"/>
+    <text x="60" y="63.5" fontSize="10.5" letterSpacing=".25" fill="#382719">${txt}</text>
+    <text x="60" y="83" fontSize=${nm.length>8?5.8:7.2} letterSpacing=".6">${nm}</text>
+   </g>
+   <g dangerouslySetInnerHTML=${{__html:th.icon}}/>
+  </g>
+ </svg>`;
+}
+
+function Trails({value,onChange,counts}){
+ return html`<div class="-mx-4 px-4 mt-3 flex gap-2 overflow-x-auto noscroll pb-1" role="tablist" aria-label="Stamp trails">
+  ${TRAILS.map(t=>{
+   const on=t.id===value,ink=t.id==='all'?'var(--ink)':THEMES[t.id].ink,n=counts[t.id];
+   return html`<button key=${t.id} role="tab" aria-selected=${on} onClick=${()=>onChange(t.id)} class="shrink-0 h-9 px-3.5 rounded-full text-[13px] font-medium border transition whitespace-nowrap" style=${on?{background:ink,color:t.id==='all'?'var(--bg)':'#fffdf8',borderColor:ink}:{borderColor:'var(--line)',color:'var(--ink)',background:'var(--card)'}}>${t.label}<span class="opacity-70 text-[11px] ml-1.5">${n.got}/${n.total}</span></button>`;
+  })}
+ </div>`;
+}
+
+function PostcardBack({c,fresh,flipped,userName}){
+ const pick=cat=>c.stamps.find(x=>x.cat===cat);
+ const a=pick('arch'),f=pick('food');
+ return html`<div class="pcface back paper text-[#3a2f22]">
+  <div class="absolute inset-y-[6%] left-[54%] border-l border-[#3a2f22]/30"></div>
+  <div class="absolute left-0 top-0 w-[54%] h-full p-[4.5%] hand text-[15px] leading-[16px] overflow-hidden">
+   ${c.done?html`<div class="font-bold text-[18px] leading-5">Dear traveller,</div><p class="mt-1">${c.text}</p><div class="mt-1 text-right pr-3">— ${c.name}</div>`
+   :html`<div class="font-bold text-[18px] leading-5">Not collected yet</div><p class="mt-1">Travel to ${c.name} and tap Collect Stamp to read the note written on the back of this postcard.</p>`}
+  </div>
+  <div class="absolute right-[18%] top-[7%] w-[19%] -rotate-[7deg]"><${MiniStamp} it=${f} c=${c} gray=${!c.done} cls="w-full drop-shadow-md"/></div>
+  <div class="absolute right-[4%] top-[5%] w-[19%] rotate-[5deg]"><${MiniStamp} it=${a} c=${c} gray=${!c.done} cls="w-full drop-shadow-md"/></div>
+  <div class="absolute right-[4%] bottom-[9%] w-[38%] hand text-[14px] leading-5">
+   <div class="border-b border-[#3a2f22]/40">${c.done?(userName||'Traveller'):'—'}</div>
+   <div class="border-b border-[#3a2f22]/40">${c.name}</div>
+   <div class="border-b border-[#3a2f22]/40">${c.state}, India</div>
+  </div>
+  ${c.done&&flipped&&html`<${Postmark} c=${c} fresh=${fresh} delay=".5s" cls="absolute right-[1%] top-[24%] w-[42%] aspect-square pointer-events-none"/>`}
+ </div>`;
+}
+
+function Postcard({c,flipped,onFlip,fresh,userName}) {
+ return html`
+  <div class="pc3d w-full" onClick=${onFlip}
+       role="button" tabindex="0"
+       aria-label="Flip postcard"
+       onKeyDown=${e=>{
+         if(e.key==='Enter'||e.key===' '){
+           e.preventDefault();
+           onFlip();
+         }
+       }}>
+   <div class=${'pcin '+(flipped?'flipped':'')}>
+
+    <div class="pcface">
+     <div class="relative w-full h-full overflow-hidden rounded-[12px]">
+      <${Art} c=${c} gray=${c.gray}/>
+
+      <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>
+
+      <div class="absolute left-4 bottom-4 text-white hand leading-none"
+           style=${{textShadow:'1px 2px 5px rgba(0,0,0,.55)'}}>
+       <div class="text-[15px]">Greetings from</div>
+       <div class="text-[36px] font-bold">${c.name}</div>
+      </div>
+
+      ${!c.done&&html`
+       <span class="absolute right-3 top-3 w-8 h-8 rounded-full bg-black/45 text-white flex items-center justify-center">
+        <${Lock}/>
+       </span>
+      `}
+     </div>
+    </div>
+
+    <${PostcardBack}
+      c=${c}
+      fresh=${fresh}
+      flipped=${flipped}
+      userName=${userName}
+    />
+
+   </div>
+  </div>`;
+}
+function Inspect({it,c,onClose}){
+ return html`<div onClick=${onClose} class="fixed inset-0 z-[70] bg-black/75 flex flex-col items-center justify-center px-6 fade" role="dialog" aria-label=${it.name}>
+  <div class="relative zoomin mb-8">
+   <div class="w-64 h-64 rounded-full border-[10px] flex items-center justify-center overflow-hidden" style=${{borderColor:'#c9a45c',background:'#f6efdc',boxShadow:'inset 0 0 30px rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.45)'}}>
+    <${MiniStamp} it=${it} c=${c} cls="w-40 -rotate-[4deg] drop-shadow-lg"/>
+   </div>
+   <div class="absolute" style=${{left:'216px',top:'212px',width:'84px',height:'16px',borderRadius:'8px',transformOrigin:'0 50%',transform:'rotate(45deg)',background:'linear-gradient(#8a5a2b,#5c3a1a)'}}></div>
+  </div>
+  <div class="text-center max-w-[320px]" onClick=${e=>e.stopPropagation()}>
+   <div class="text-white/70 text-[11px] tracking-widest uppercase">${CATNAME[it.cat]} · ${c.name}</div>
+   <div class="text-white text-xl font-bold mt-1">${it.name}</div>
+   <p class="text-white/85 text-[13px] leading-relaxed mt-3">${it.story}</p>
+   <div class="text-white/50 text-xs mt-4">Tap anywhere to close</div>
+  </div>
+ </div>`;
+}
+
+function Detail({c,onClose,onCheckIn,busy,status,fresh,userName}){
+ const th=THEMES[c.theme];
+ const [flipped,setFlipped]=useState(false);
+ const [cat,setCat]=useState('all');
+ const [insp,setInsp]=useState(null);
+ useEffect(()=>{if(!fresh)return;const t=setTimeout(()=>setFlipped(true),550);return()=>clearTimeout(t)},[fresh]);
+ const list=c.stamps.filter(x=>cat==='all'||x.cat===cat);
+ return html`<div class="fixed inset-0 z-50 overflow-y-auto overscroll-contain fade" style=${{background:`linear-gradient(180deg, ${c.pal[0]} 0%, var(--bg) 45%)`,paddingTop:'env(safe-area-inset-top,0px)',paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
+  <div class="max-w-[430px] mx-auto min-h-full flex flex-col items-center px-4 pb-10 relative">
+   <button onClick=${onClose} aria-label="Close" class="absolute left-4 top-4 w-9 h-9 rounded-full bg-[var(--card)]/80 flex items-center justify-center text-lg z-10">✕</button>
+   <div class="w-full mt-16"><${Postcard} c=${c} flipped=${flipped} fresh=${fresh} userName=${userName} onFlip=${()=>setFlipped(f=>!f)}/></div>
+   <div class="mt-3 text-[11px] text-[var(--mute)]">Tap the postcard to flip it</div>
+   <div class="mt-3 text-sm text-[var(--mute)] text-center">${c.state}, India · ${c.tag}</div>
+   <div class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--mute)]"><span class="w-2 h-2 rounded-full" style=${{background:th.ink}}></span>${th.label}</div>
+   ${!c.done&&html`<div class="mt-5 w-full text-center">
     ${status&&html`<p class="mb-3 text-xs text-[var(--mute)]" aria-live="polite">${status}</p>`}
-    <button onClick=${onCheckIn} disabled=${busy} class="w-full h-12 rounded-2xl bg-[var(--accent)] text-[#2a1a0c] font-semibold text-[15px] active:scale-[.98] transition disabled:opacity-60">${busy?'Locating…':'Check In'}</button>
-    <p class="mt-3 text-[11px] text-[var(--mute)]">Locked · Be within ${RADIUS_KM} km of ${c.name} to unlock this stamp.</p>
+    <button onClick=${onCheckIn} disabled=${busy} class="w-full h-12 rounded-2xl bg-[var(--accent)] text-[#2a1a0c] font-semibold text-[15px] active:scale-[.98] transition disabled:opacity-60">${busy?'Locating…':'Collect Stamp'}</button>
+    <p class="mt-3 text-[11px] text-[var(--mute)]">Locked · Be within ${RADIUS_KM} km of ${c.name} to collect this postcard.</p>
    </div>`}
-   <div class="mt-6 w-28 h-1 rounded-full bg-[var(--ink)]/80"></div>
+   <div class="w-full mt-7">
+    <div class="flex items-center justify-between"><h2 class="text-[15px] font-semibold">Stamps in ${c.name}</h2><span class="text-[11px] text-[var(--mute)]">${c.done?'Tap a stamp to inspect':'Locked'}</span></div>
+    <div class="mt-3 flex gap-2 overflow-x-auto noscroll" role="tablist" aria-label="Stamp categories">
+     ${CATS.map(k=>html`<button key=${k.id} role="tab" aria-selected=${cat===k.id} onClick=${()=>setCat(k.id)} class="shrink-0 h-8 px-3.5 rounded-full text-[12px] font-medium border transition" style=${cat===k.id?{background:'var(--ink)',color:'var(--bg)',borderColor:'var(--ink)'}:{borderColor:'var(--line)',background:'var(--card)'}}>${k.label}</button>`)}
+    </div>
+    <div class="mt-4 grid grid-cols-3 gap-3">
+     ${list.map(it=>html`<button key=${it.id} disabled=${!c.done} onClick=${()=>setInsp(it)} class="text-left disabled:cursor-not-allowed active:scale-95 transition-transform" aria-label=${it.name}>
+      <div class="relative">
+       <${MiniStamp} it=${it} c=${c} gray=${!c.done} cls="w-full drop-shadow-md"/>
+       ${c.done?html`<span class="absolute right-1 bottom-1 w-6 h-6 rounded-full bg-black/55 text-white flex items-center justify-center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></span>`
+       :html`<span class="absolute inset-0 flex items-center justify-center text-white"><${Lock}/></span>`}
+      </div>
+      <div class="mt-1.5 text-[11px] leading-tight font-medium">${it.name}</div>
+     </button>`)}
+    </div>
+   </div>
+   <div class="mt-8 w-28 h-1 rounded-full bg-[var(--ink)]/80"></div>
+   ${insp&&html`<${Inspect} it=${insp} c=${c} onClose=${()=>setInsp(null)}/>`}
   </div>
  </div>`;
 }
 
 function Overlay({c,onDone}){
  const cols=['#E8884A','#F7C77E','#5B8F6B','#5c8fd6','#f06aa8'];
- return html`<div onClick=${onDone} class="fixed inset-0 z-[60] bg-black/60 flex flex-col items-center justify-center fade cursor-pointer" role="dialog" aria-label="Stamp unlocked">
-  <div class="relative w-60 h-72 flex items-center justify-center">
+ return html`<div onClick=${onDone} class="fixed inset-0 z-[60] bg-black/60 flex flex-col items-center justify-center px-5 fade cursor-pointer" role="dialog" aria-label="Postcard unlocked">
+  <div class="relative w-full max-w-[360px] flex items-center justify-center">
    <div class="ring" style=${{left:'50%',top:'50%',margin:'-7rem 0 0 -7rem',width:'14rem',height:'14rem'}}></div>
    ${Array.from({length:18},(_,i)=>{const a=i/18*6.283,d=120+(i%3)*45;return html`<span key=${i} class="conf" style=${{background:cols[i%5],'--dx':Math.round(Math.cos(a)*d)+'px','--dy':Math.round(Math.sin(a)*d)+'px'}}></span>`})}
-   <${Stamp} c=${c} cls="colorin relative w-48"/>
+   <div class="colorin relative w-full aspect-[3/2] rounded-[12px] overflow-hidden" style=${{boxShadow:'0 18px 48px rgba(0,0,0,.4)'}}>
+    <${Art} c=${c} gray=${false}/>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"></div>
+    <div class="absolute left-4 bottom-4 text-white hand leading-none" style=${{textShadow:'1px 2px 6px rgba(0,0,0,.65)'}}>
+     <div class="text-[15px]">Greetings from</div>
+     <div class="text-[36px] font-bold">${c.name}</div>
+    </div>
+   </div>
   </div>
-  <div class="text-white text-xl font-bold mt-4 fade">Stamp unlocked!</div>
-  <div class="text-white/80 text-sm mt-1">${c.name}, ${c.country}</div>
+  <div class="text-white text-xl font-bold mt-6 fade">Postcard unlocked!</div>
+  <div class="text-white/80 text-sm mt-1">${c.name}, ${c.state}</div>
   <div class="text-white/60 text-xs mt-6">Tap to continue</div>
  </div>`;
 }
 
 function AuthScreen(){
  const [mode,setMode]=useState('login');
+ const [name,setName]=useState('');
  const [email,setEmail]=useState('');
  const [pw,setPw]=useState('');
  const [busy,setBusy]=useState(false);
@@ -148,9 +443,13 @@ function AuthScreen(){
   e.preventDefault();
   if(!CONFIGURED){setMsg('Add your Supabase URL and key at the top of the script first.');return}
   setBusy(true);setMsg('');
-  const {data,error}=signup?await sb.auth.signUp({email,password:pw}):await sb.auth.signInWithPassword({email,password:pw});
+  const {data,error}=signup?await sb.auth.signUp({email,password:pw,options:{data:{full_name:name.trim()}}}):await sb.auth.signInWithPassword({email,password:pw});
+  if(error){setBusy(false);setMsg(error.message);return}
+  if(!signup&&name.trim()){
+   const {error:profileError}=await sb.auth.updateUser({data:{full_name:name.trim()}});
+   if(profileError)setMsg('Logged in, but your name could not be saved: '+profileError.message);
+  }
   setBusy(false);
-  if(error){setMsg(error.message);return}
   if(signup&&!data.session)setMsg('Check your email to confirm your account, then log in.');
  };
  const inp='h-12 rounded-2xl px-4 bg-[var(--card)] border border-[var(--line)] outline-none focus:border-[var(--accent)] text-[15px] text-[var(--ink)]';
@@ -160,6 +459,7 @@ function AuthScreen(){
    <div class="text-sm text-[var(--mute)] mt-1">Collect stamps from places you visit</div>
   </div>
   <form onSubmit=${submit} class="flex flex-col gap-3">
+   <input type="text" required=${signup} autocomplete="name" placeholder=${signup?'Your name':'Your name (optional)'} value=${name} onInput=${e=>setName(e.target.value)} class=${inp}/>
    <input type="email" required=${true} autocomplete="email" placeholder="Email" value=${email} onInput=${e=>setEmail(e.target.value)} class=${inp}/>
    <input type="password" required=${true} minLength=${6} autocomplete=${signup?'new-password':'current-password'} placeholder="Password (min 6 characters)" value=${pw} onInput=${e=>setPw(e.target.value)} class=${inp}/>
    ${msg&&html`<p class="text-xs text-center text-[var(--mute)]" aria-live="polite">${msg}</p>`}
@@ -170,8 +470,11 @@ function AuthScreen(){
 }
 
 function Passport({user}){
+ const userName=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name||user.user_metadata.display_name))||(user.email?user.email.split('@')[0]:'Traveller');
  const [selId,setSelId]=useState(null);
  const [saved,setSaved]=useState({});
+ const [filter,setFilter]=useState('all');
+ const [freshId,setFreshId]=useState(null);
  const [dists,setDists]=useState(null);
  const [status,setStatus]=useState('');
  const [busy,setBusy]=useState(false);
@@ -181,14 +484,39 @@ function Passport({user}){
  const tap=()=>{const now=Date.now(),r=taps.current;r.n=now-r.t<800?r.n+1:1;r.t=now;if(r.n>=5){r.n=0;setTest(v=>!v)}};
  const cities=CITIES.map(c=>view(c,saved));
  const sel=selId?cities.find(c=>c.id===selId):null;
+ const shown=cities.filter(c=>filter==='all'||c.theme===filter);
+ const counts={all:{got:cities.filter(c=>c.done).length,total:cities.length}};
+ Object.keys(THEMES).forEach(k=>{const l=cities.filter(c=>c.theme===k);counts[k]={got:l.filter(c=>c.done).length,total:l.length}});
+ const cur=counts[filter],curInk=filter==='all'?'var(--accent)':THEMES[filter].ink;
+
+ // Freeze the page behind a stamp detail / unlock overlay
+ useEffect(()=>{
+  const b=document.body.style,h=document.documentElement.style,prev=[b.overflow,h.overflow];
+  if(selId||cele){b.overflow='hidden';h.overflow='hidden'}
+  return ()=>{b.overflow=prev[0];h.overflow=prev[1]};
+ },[!!selId,!!cele]);
 
  const loadStamps=async()=>{
+  const st=lsGet(user.id);
   const {data,error}=await sb.from('user_stamps').select('city_id,unlocked_at');
-  if(error){setStatus('Couldn’t load your stamps: '+error.message);return null}
-  const m={};data.forEach(r=>{m[r.city_id]=r.unlocked_at});
+  let m;
+  if(error){m={...st.stamps};setStatus(isNetErr(error)?'Offline — showing stamps saved on this device.':'Couldn’t load your stamps: '+error.message)}
+  else{m={};data.forEach(r=>{m[r.city_id]=r.unlocked_at});st.stamps={...m};lsSet(user.id,st)}
+  Object.values(st.pending).forEach(r=>{if(!m[r.city_id])m[r.city_id]=r.unlocked_at});
   setSaved(m);return m;
  };
- useEffect(()=>{loadStamps()},[user.id]);
+ const syncPending=async()=>{
+  const st=lsGet(user.id),ids=Object.keys(st.pending);
+  if(!ids.length||navigator.onLine===false)return;
+  const {error}=await sb.from('user_stamps').upsert(ids.map(i=>st.pending[i]),{onConflict:'user_id,city_id',ignoreDuplicates:true});
+  if(!error){st.pending={};lsSet(user.id,st);setStatus('');await loadStamps()}
+ };
+ useEffect(()=>{
+  loadStamps().then(syncPending);
+  const on=()=>{syncPending()};
+  window.addEventListener('online',on);
+  return ()=>window.removeEventListener('online',on);
+ },[user.id]);
 
  const checkIn=(targets)=>{
   if(!navigator.geolocation){setStatus('Location isn’t available on this device or browser.');return}
@@ -199,17 +527,28 @@ function Passport({user}){
    setDists(d);
    const near=targets.filter(c=>d[c.id]<=RADIUS_KM),fresh=near.filter(c=>!saved[c.id]);
    if(fresh.length){
-    const {error}=await sb.from('user_stamps').upsert(fresh.map(c=>({user_id:user.id,city_id:c.id})),{onConflict:'user_id,city_id',ignoreDuplicates:true});
-    if(error){setBusy(false);setStatus('Couldn’t save your stamp: '+error.message);return}
-    const m=await loadStamps();
-    setBusy(false);setStatus('');
-    setCele(view(fresh[0],m||{[fresh[0].id]:new Date().toISOString()}));
+    const rows=fresh.map(c=>rowFor(c,user.id));
+    let offline=navigator.onLine===false;
+    if(!offline){
+     const {error}=await sb.from('user_stamps').upsert(rows,{onConflict:'user_id,city_id',ignoreDuplicates:true});
+     if(error){if(isNetErr(error))offline=true;else{setBusy(false);setStatus('Couldn’t save your stamp: '+error.message);return}}
+    }
+    let m;
+    if(offline){
+     const st=lsGet(user.id),at=new Date().toISOString();
+     fresh.forEach(c=>{st.pending[c.id]=rowFor(c,user.id,at)});
+     lsSet(user.id,st);
+     m={...saved};fresh.forEach(c=>{m[c.id]=at});setSaved(m);
+     setStatus('You’re offline — stamp saved on this device and will sync later.');
+    }else{m=await loadStamps();setStatus('')}
+    setBusy(false);
+    setCele(view(fresh[0],m));
    }else{
     setBusy(false);
     if(near.length)setStatus(`You’ve already collected the ${near[0].name} stamp.`);
     else{
      const n=targets.reduce((a,c)=>d[c.id]<d[a.id]?c:a);
-     setStatus(targets.length===1?`You’re ${fmtKm(d[n.id])} away from ${n.name}. Get within ${RADIUS_KM} km to check in.`:`Nearest: ${n.name}, ${fmtKm(d[n.id])} away. Get within ${RADIUS_KM} km to unlock.`);
+     setStatus(targets.length===1?`You’re ${fmtKm(d[n.id])} away from ${n.name}. Get within ${RADIUS_KM} km to collect it.`:`Nearest: ${n.name}, ${fmtKm(d[n.id])} away. Get within ${RADIUS_KM} km to unlock.`);
     }
    }
   },e=>{
@@ -217,24 +556,28 @@ function Passport({user}){
    setStatus(e.code===1?'Location permission was denied. Allow it in your browser settings and try again.':e.code===3?'Timed out finding your location. Try again.':'Couldn’t get your location.');
   },{enableHighAccuracy:true,timeout:12000,maximumAge:0});
  };
- // Test Unlock only previews the animation in memory; nothing is written to Supabase.
+ // Test Unlock previews the animations in memory only; nothing is saved.
  const testUnlock=()=>{
   const c=CITIES.find(x=>!saved[x.id]);
   if(c){const next={...saved,[c.id]:new Date().toISOString()};setSaved(next);setStatus('');setCele(view(c,next))}
-  else setStatus('All stamps are unlocked. Tap Reset to reload from Supabase.');
+  else setStatus('All stamps are unlocked. Tap Reset to reload your saved stamps.');
  };
  const resetAll=()=>{setDists(null);setStatus('Preview cleared.');loadStamps()};
  const logout=()=>sb.auth.signOut();
- const closeDetail=()=>{setStatus('');setSelId(null)};
+ const closeDetail=()=>{setStatus('');setSelId(null);setFreshId(null)};
 
  return html`<div class="max-w-[430px] mx-auto min-h-screen px-4 pb-44">
   <header class="relative flex items-center justify-center h-12 pt-2">
-   <button aria-label="Back" class="absolute left-0 p-2 text-[var(--mute)]"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
    <h1 onClick=${tap} class="text-[15px] font-semibold select-none">My Stamps</h1>
    <button onClick=${logout} class="absolute right-0 p-2 text-[12px] text-[var(--mute)]">Log out</button>
   </header>
-  <div class="grid grid-cols-2 gap-x-4 gap-y-5 mt-4">
-   ${cities.map(c=>html`<${Card} key=${c.id} c=${c} dist=${dists?dists[c.id]:null} onOpen=${c=>{setStatus('');setSelId(c.id)}}/>`)}
+  <${Trails} value=${filter} onChange=${setFilter} counts=${counts}/>
+  <div class="mt-3 flex items-center gap-3">
+   <div class="flex-1 h-1.5 rounded-full bg-[var(--line)] overflow-hidden"><div class="h-full rounded-full transition-all duration-500" style=${{width:(cur.total?cur.got/cur.total*100:0)+'%',background:curInk}}></div></div>
+   <span class="text-[11px] text-[var(--mute)] whitespace-nowrap">${cur.got} / ${cur.total} Collected</span>
+  </div>
+  <div class="columns-2 gap-4 mt-6">
+   ${shown.map((c,i)=>html`<${Card} key=${c.id} i=${i} c=${c} dist=${dists?dists[c.id]:null} onOpen=${c=>{setStatus('');setSelId(c.id)}}/>`)}
   </div>
   <div class="fixed bottom-0 inset-x-0 z-40 bg-[var(--bg)]/90 backdrop-blur border-t border-[var(--line)]" style=${{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
    <div class="max-w-[430px] mx-auto px-4 py-3">
@@ -246,8 +589,8 @@ function Passport({user}){
     </div>`}
    </div>
   </div>
-  ${sel&&html`<${Detail} c=${sel} busy=${busy} status=${status} onClose=${closeDetail} onCheckIn=${()=>checkIn([CITIES.find(x=>x.id===sel.id)])}/>`}
-  ${cele&&html`<${Overlay} c=${cele} onDone=${()=>{setSelId(cele.id);setCele(null)}}/>`}
+  ${sel&&html`<${Detail} c=${sel} busy=${busy} status=${status} fresh=${sel.id===freshId} userName=${userName} onClose=${closeDetail} onCheckIn=${()=>checkIn([CITIES.find(x=>x.id===sel.id)])}/>`}
+  ${cele&&html`<${Overlay} c=${cele} onDone=${()=>{setSelId(cele.id);setFreshId(cele.id);setCele(null)}}/>`}
  </div>`;
 }
 
