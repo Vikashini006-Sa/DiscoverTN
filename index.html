@@ -573,7 +573,15 @@ function Passport({user}){
   else setStatus('All stamps are unlocked. Tap Reset to reload your saved stamps.');
  };
  const resetAll=()=>{setDists(null);setStatus('Preview cleared.');loadStamps()};
- const logout=()=>sb.auth.signOut();
+ const logout = async () => {
+  try {
+    await sb.auth.signOut({ scope: 'local' });
+  } catch (e) {
+    console.warn(e);
+  }
+  localStorage.clear();
+  window.location.reload();
+};
  const closeDetail=()=>{setStatus('');setSelId(null);setFreshId(null)};
 
  return html`<div class="max-w-[430px] mx-auto min-h-screen px-4 pb-44">
