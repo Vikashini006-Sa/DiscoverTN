@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>StampQuest · Tamil Nadu</title>
+<title>DiscoverTN</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -82,8 +82,8 @@ const CITIES=[
   text:'Dawn on the Marina: a lighthouse keeps watch while the Bay of Bengal folds itself onto the sand. Filter coffee and Carnatic evenings drift in on the salt breeze.',
   stamps:[
    {id:'chennai-arch',img:'https://i.postimg.cc/Vv3Q8T25/IMG-20261130-151521.png',cat:'arch',name:'Chennai Lighthouse',story:'Standing on the Marina, the present tower dates from 1977 and is known for its lift to the top. From the deck you can watch fishing boats meet the Bay of Bengal.'},
-   {id:'chennai-food',cat:'food',name:'Filter Coffee',story:'A strong decoction, frothy milk and a steel tumbler-and-davara set make the classic South Indian filter coffee. A Chennai morning rarely begins without one.'},
-   {id:'chennai-culture',cat:'culture',name:'Margazhi Music Season',story:'Every December, Chennai’s sabhas fill with Carnatic concerts and dance recitals. Music lovers pack the halls from morning to night.'},{id:'chennai-high-court',img:'https://i.postimg.cc/8cqQS3xj/IMG-20261130-151535.png',cat:'arch',name:'Madras High Court',story:'The red Indo-Saracenic buildings of the Madras High Court are among Chennai’s best-known heritage landmarks, with ornate towers and domes near the harbour.'}]},
+   {id:'chennai-food',img:'https://i.postimg.cc/nrXRjZCt/IMG-20261202-052519.png',cat:'food',name:'Filter Coffee',story:'A strong decoction, frothy milk and a steel tumbler-and-davara set make the classic South Indian filter coffee. A Chennai morning rarely begins without one.'},
+   {id:'chennai-culture',img:'https://i.postimg.cc/vT4qgMcG/IMG-20261202-052442.png',cat:'culture',name:'Margazhi Music Season',story:'Every December, Chennai’s sabhas fill with Carnatic concerts and dance recitals. Music lovers pack the halls from morning to night.'},{id:'chennai-high-court',img:'https://i.postimg.cc/8cqQS3xj/IMG-20261130-151535.png',cat:'arch',name:'Madras High Court',story:'The red Indo-Saracenic buildings of the Madras High Court are among Chennai’s best-known heritage landmarks, with ornate towers and domes near the harbour.'}]},
  {id:'madurai',lat:9.9252,lon:78.1198,name:'Madurai',state:'Tamil Nadu',theme:'temple',tag:'Temple City',img:'https://i.postimg.cc/sfqM104D/1796121928503.png',pal:['#E9A3B5','#FBD9A8','#7a3b2c'],gray:true,
   text:'A city that never quite sleeps, woken by temple bells before the sun. Meenakshi’s gopurams rise in painted tiers above streets that hum with jasmine and lamplight.',
   stamps:[
@@ -94,13 +94,13 @@ const CITIES=[
   text:'A little blue train threads through eucalyptus mist, climbing slowly toward the Queen of Hills. Tea terraces roll out like green velvet, and every bend smells of rain.',
   stamps:[
    {id:'ooty-arch',img:'https://i.postimg.cc/hvHWBwNv/IMG-20261130-151507.png',cat:'arch',name:'Nilgiri Mountain Railway',story:'A rack-and-pinion line climbs from Mettupalayam into the Nilgiri hills and is a UNESCO World Heritage site. Its little blue coaches cross bridges and tunnels through the mist.'},
-   {id:'ooty-food',cat:'food',name:'Ooty Varkey',story:'This crisp, flaky, layered biscuit is a hill-station classic from Ooty’s old bakeries. It tastes best with a hot cup of Nilgiri tea.'},
-   {id:'ooty-culture',cat:'culture',name:'Toda Embroidery',story:'The Toda community of the Nilgiris stitches bold red and black threads into white shawls. Every pattern is worked by hand and carries local meaning.'},{id:'ooty-glasshouse',img:'https://i.postimg.cc/KjdS2VC1/IMG-20261130-151707.png',cat:'culture',name:'Botanical Garden Glasshouse',story:'Ooty’s Government Botanical Garden is known for its landscaped lawns, rare plants and glasshouse. It offers a peaceful pause among the Nilgiri hills.'}]},
+   {id:'ooty-food',img:'https://i.postimg.cc/5yX7Y161/IMG-20261202-052506.png',cat:'food',name:'Ooty Varkey',story:'This crisp, flaky, layered biscuit is a hill-station classic from Ooty’s old bakeries. It tastes best with a hot cup of Nilgiri tea.'},
+   {id:'ooty-culture',cat:'culture',name:'Toda Embroidery',story:'The Toda community of the Nilgiris stitches bold red and black threads into white shawls. Every pattern is worked by hand and carries local meaning.',img:'https://i.postimg.cc/yxDQgBWQ/IMG-20261202-052427.png'},{id:'ooty-glasshouse',img:'https://i.postimg.cc/KjdS2VC1/IMG-20261130-151707.png',cat:'culture',name:'Botanical Garden Glasshouse',story:'Ooty’s Government Botanical Garden is known for its landscaped lawns, rare plants and glasshouse. It offers a peaceful pause among the Nilgiri hills.'}]},
  {id:'kanyakumari',lat:8.0883,lon:77.5385,name:'Kanyakumari',state:'Tamil Nadu',theme:'coastal',tag:'Land’s End Sunsets',img:'https://i.postimg.cc/LsxXSy8D/1796122029489.png',pal:['#F0825A','#FBD27A','#1f5f8f'],gray:true,
   text:'Land’s end, where three seas meet and the sun melts into all of them. Thiruvalluvar stands tall on his rock while the waves recite along.',
   stamps:[
    {id:'kanyakumari-arch',img:'https://i.postimg.cc/BZyGHLbx/IMG-20261130-151549.png',cat:'arch',name:'Thiruvalluvar Statue',story:'The 133-foot statue honours the poet who wrote the Tirukkural, matching the book’s 133 chapters. It stands on a rock just off the shore.'},
-   {id:'kanyakumari-food',cat:'food',name:'Seafood Meals',story:'Fresh catch from the southern coast arrives as fried fish, spicy curry and rice. The shoreline smells of salt and coconut oil.'},
+   {id:'kanyakumari-food',img:'https://i.postimg.cc/RhWs69N4/IMG-20261202-052458.png',cat:'food',name:'Seafood Meals',story:'Fresh catch from the southern coast arrives as fried fish, spicy curry and rice. The shoreline smells of salt and coconut oil.'},
    {id:'kanyakumari-culture',img:'https://i.postimg.cc/44MTV7yp/IMG-20261130-151607.png',cat:'culture',name:'Vivekananda Rock Memorial',story:'Swami Vivekananda is said to have meditated on this rock in 1892, and the memorial was completed in 1970. Ferries carry visitors across water where three seas meet.'}]},
  {id:'thanjavur',lat:10.7870,lon:79.1378,name:'Thanjavur',state:'Tamil Nadu',theme:'temple',tag:'Chola Temple Town',img:'https://i.postimg.cc/nL3zxdhT/1796121987537.png',pal:['#F2B8A0','#FCE6B8','#6b4a2a'],gray:true,
   text:'Granite dreamed into a sky-tall tower. Brihadeeswarar casts its Chola shadow across rice fields, where bronze, music and ancient paintings still carry a thousand years of devotion.',
@@ -443,7 +443,17 @@ function AuthScreen(){
   e.preventDefault();
   if(!CONFIGURED){setMsg('Add your Supabase URL and key at the top of the script first.');return}
   setBusy(true);setMsg('');
-  const {data,error}=signup?await sb.auth.signUp({email,password:pw,options:{data:{full_name:name.trim()}}}):await sb.auth.signInWithPassword({email,password:pw});
+  const redirectUrl=window.location.origin;
+  const {data,error}=signup
+ ? await sb.auth.signUp({
+     email,
+     password: pw,
+     options: {
+       emailRedirectTo: redirectUrl,
+       data: { full_name: name.trim() }
+     }
+   })
+ : await sb.auth.signInWithPassword({email,password:pw});
   if(error){setBusy(false);setMsg(error.message);return}
   if(!signup&&name.trim()){
    const {error:profileError}=await sb.auth.updateUser({data:{full_name:name.trim()}});
